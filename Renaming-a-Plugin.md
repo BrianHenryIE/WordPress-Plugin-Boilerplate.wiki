@@ -1,7 +1,7 @@
 Often you might decide the name you gave to the plugin is not as succinctly descriptive as you might like. The following commands rename a plugin:
 
 
-Close your Php Storm window first. Then enter the following commands in a Terminal window.
+Close your PhpStorm window first. Then enter the following commands in a Terminal window.
 
 ```
 old_plugin_name="Example Plugin"
@@ -13,8 +13,8 @@ old_plugin_slug=$(echo $old_plugin_name | tr '[:upper:]' '[:lower:]' | sed 's/ /
 old_plugin_snake=$(echo $old_plugin_name | tr '[:upper:]' '[:lower:]' | sed 's/ /_/g');
 old_plugin_package_name=$(echo $old_plugin_name | sed 's/ /_/g');
 old_plugin_capitalized=$(echo $old_plugin_name | tr '[:lower:]' '[:upper:]' | sed 's/ /_/g');
-old_test_site_db_name=$old_plugin_snake"_tests"
-old_test_db_name=$old_plugin_snake"_integration"
+old_test_site_db_name=$old_plugin_snake"_tests" # TODO: 64 character limit.
+old_test_db_name=$old_plugin_snake"_integration" # TODO: 64 character limit.
 old_plugin_db_username=${old_plugin_slug:0:31}
 old_plugin_db_password=$old_plugin_slug
 
@@ -35,12 +35,20 @@ rm -rf wp-content
 rm -rf src/vendor
 rm -rf src/dependencies
 rm -rf vendor
-rm wordpress
+rm -rf wordpress
 
 rm -rf .idea
 ```
 
 ```
+# Rename database names and passwords in .env.testing and .sql files
+# Start with longest first so sub-strings don't unintentionally match (i.e. 32 character limit on username).
+find . -type f \( -name '.env.testing' -o -name '*.sql' \) -exec sed -i '' "s/$old_plugin_db_username/$new_plugin_db_username/g" {} +
+find . -type f \( -name '.env.testing' -o -name '*.sql' \) -exec sed -i '' "s/$old_test_site_db_name/$new_test_site_db_name/g" {} +
+find . -type f \( -name '.env.testing' -o -name '*.sql' \) -exec sed -i '' "s/$old_test_db_name/$new_test_db_name/g" {} +
+find . -type f \( -name '.env.testing' -o -name '*.sql' \) -exec sed -i '' "s/$old_plugin_db_password/$new_plugin_db_password/g" {} +
+
+
 find . -depth -name '*'$old_plugin_slug'*' -execdir bash -c 'git mv "$1" "${1//'$old_plugin_slug'/'$new_plugin_slug'}"' bash {} \;
 find . -depth \( -name '*.php' -o -name '*.txt' -o -name '.env.testing' -o -name '*.md' \) -exec sed -i '' "s/$old_plugin_name/$new_plugin_name/g" {} +
 find . -type f \( -name '*.php' -o -name '*.txt' -o -name '*.json' -o -name '*.xml' -o -name '.env.testing'  -o -name '*.yml' -o -name '.gitignore' -o -name '.htaccess' -o -name '*.md' \) -exec sed -i '' "s/$old_plugin_slug/$new_plugin_slug/g" {} +
@@ -53,12 +61,35 @@ find . -type f \( -name '.env.testing' \) -exec sed -i '' "s/$old_plugin_db_user
 Then the directory 
 
 ```
-cd ..; mv $old_plugin_slug $new_plugin_slug
+cd ..; mv $old_plugin_slug $new_plugin_slug; cd $new_plugin_slug; 
+```
+
+Create the new database.
+
+```
+mysql_username="root"
+mysql_password="secret"
 ```
 
 ```
-cd $new_plugin_slug; 
+export $(grep -v '^#' .env.testing | xargs)
+
+# Create the databases.
+mysql -u $mysql_username -p$mysql_password -e "CREATE USER '"$TEST_DB_USER"'@'%' IDENTIFIED WITH mysql_native_password BY '"$TEST_DB_PASSWORD"';";
+mysql -u $mysql_username -p$mysql_password -e "CREATE DATABASE "$TEST_SITE_DB_NAME"; USE "$TEST_SITE_DB_NAME"; GRANT ALL PRIVILEGES ON "$TEST_SITE_DB_NAME".* TO '"$TEST_DB_USER"'@'%';";
+mysql -u $mysql_username -p$mysql_password -e "CREATE DATABASE "$TEST_DB_NAME"; USE "$TEST_DB_NAME"; GRANT ALL PRIVILEGES ON "$TEST_DB_NAME".* TO '"$TEST_DB_USER"'@'%';";
+```
+
+TODO: drop the old database
+https://dev.mysql.com/doc/refman/8.0/en/drop-database.html
+
+
+```
 open -a PhpStorm ./
 
 composer install
+```
+
+```
+vendor/bin/codecept run acceptance;
 ```
