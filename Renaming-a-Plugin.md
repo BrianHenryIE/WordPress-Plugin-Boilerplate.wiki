@@ -84,6 +84,7 @@ TODO: drop the old database
 https://dev.mysql.com/doc/refman/8.0/en/drop-database.html
 
 // DROP DATABASE IF EXISTS bug_test_wp_browser_activate_wp_mail_smtp;
+//  DROP USER "bug-test-wp-browser-activate-wp";
 
 
 ```
