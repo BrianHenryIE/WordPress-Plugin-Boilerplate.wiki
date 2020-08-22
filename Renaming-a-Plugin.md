@@ -83,6 +83,8 @@ mysql -u $mysql_username -p$mysql_password -e "CREATE DATABASE "$TEST_DB_NAME"; 
 TODO: drop the old database
 https://dev.mysql.com/doc/refman/8.0/en/drop-database.html
 
+// DROP DATABASE IF EXISTS bug_test_wp_browser_activate_wp_mail_smtp;
+
 
 ```
 open -a PhpStorm ./
