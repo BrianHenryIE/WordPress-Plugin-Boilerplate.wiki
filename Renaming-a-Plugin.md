@@ -80,11 +80,17 @@ mysql -u $mysql_username -p$mysql_password -e "CREATE DATABASE "$TEST_SITE_DB_NA
 mysql -u $mysql_username -p$mysql_password -e "CREATE DATABASE "$TEST_DB_NAME"; USE "$TEST_DB_NAME"; GRANT ALL PRIVILEGES ON "$TEST_DB_NAME".* TO '"$TEST_DB_USER"'@'%';";
 ```
 
-TODO: drop the old database
-https://dev.mysql.com/doc/refman/8.0/en/drop-database.html
+Delete the old database
 
-// DROP DATABASE IF EXISTS bug_test_wp_browser_activate_wp_mail_smtp;
-//  DROP USER "bug-test-wp-browser-activate-wp";
+```
+mysql_username="root"
+mysql_password="secret"
+
+mysql -u $mysql_username -p$mysql_password -e "DROP DATABASE IF EXISTS "$old_test_db_name";";
+mysql -u $mysql_username -p$mysql_password -e "DROP DATABASE IF EXISTS "$old_test_site_db_name";";
+mysql -u $mysql_username -p$mysql_password -e "DROP USER '"$old_plugin_db_username"';";
+
+```
 
 
 ```
