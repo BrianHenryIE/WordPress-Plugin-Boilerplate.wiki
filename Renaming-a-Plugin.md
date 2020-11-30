@@ -92,12 +92,21 @@ mysql -u $mysql_username -p$mysql_password -e "DROP USER '"$old_plugin_db_userna
 
 ```
 
+```
+mysql -u $mysql_username -p$mysql_password $TEST_SITE_DB_NAME < tests/_data/dump.sql
+
+vendor/bin/wp option set home http://localhost:8080/$new_plugin_slug
+vendor/bin/wp option set siteurl http://localhost:8080/$new_plugin_slug
+
+mysqldump -u $TEST_SITE_DB_USER -p$TEST_SITE_DB_PASSWORD  $TEST_SITE_DB_NAME > tests/_data/dump.sql;
+```
 
 ```
 open -a PhpStorm ./
 
 composer install
 ```
+
 
 ```
 vendor/bin/codecept run acceptance;
