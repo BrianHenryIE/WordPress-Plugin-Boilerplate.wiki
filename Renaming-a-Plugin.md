@@ -74,8 +74,18 @@ mysql_password="secret";
 ```
 export $(grep -v '^#' .env.testing | xargs);
 
-# Create the databases.
+source .env.testing
+
+# For MySQL
 mysql -u $mysql_username -p$mysql_password -e "CREATE USER '"$TEST_DB_USER"'@'%' IDENTIFIED WITH mysql_native_password BY '"$TEST_DB_PASSWORD"';";
+
+
+# For MariaDB:
+mysql -u $mysql_username -p$mysql_password -e "CREATE USER '"$TEST_DB_USER"'@'%' IDENTIFIED BY '"$TEST_DB_PASSWORD"';";
+
+
+
+# Create the databases.
 mysql -u $mysql_username -p$mysql_password -e "CREATE DATABASE "$TEST_SITE_DB_NAME"; USE "$TEST_SITE_DB_NAME"; GRANT ALL PRIVILEGES ON "$TEST_SITE_DB_NAME".* TO '"$TEST_DB_USER"'@'%';";
 mysql -u $mysql_username -p$mysql_password -e "CREATE DATABASE "$TEST_DB_NAME"; USE "$TEST_DB_NAME"; GRANT ALL PRIVILEGES ON "$TEST_DB_NAME".* TO '"$TEST_DB_USER"'@'%';";
 ```
@@ -94,6 +104,8 @@ mysql -u $mysql_username -p$mysql_password -e "DROP USER '"$old_plugin_db_userna
 
 ```
 mysql -u $mysql_username -p$mysql_password $TEST_SITE_DB_NAME < tests/_data/dump.sql;
+
+composer install
 
 vendor/bin/wp option set home http://localhost:8080/$new_plugin_slug;
 vendor/bin/wp option set siteurl http://localhost:8080/$new_plugin_slug;
