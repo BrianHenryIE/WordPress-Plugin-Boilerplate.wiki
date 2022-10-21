@@ -12,7 +12,8 @@ Now, the convention is to have most of those files inside a `src` folder, alongs
 
 ```
 assets\
-src\
+src\admin
+src\includes
 templates\
 vendor\
 plugin-slug.php
